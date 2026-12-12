@@ -1,9 +1,9 @@
-## Interface: 120105
+## Interface: 120107
 ## Title: DevForge
 ## Notes: In-game dev toolkit: inspector, editor, console, events, errors, APIs, textures, sounds, performance
 ## Author: hatdragon
 ## Contributors: 
-## Version: r1.6.5
+## Version: r1.6.6
 
 ## SavedVariables: DevForgeDB
 ## IconTexture: Interface\Icons\INV_Gizmo_02

@@ -1,3 +1,7 @@
+2026-Dec-12 r1.6.6
+  Improved: Interface version bumped to 120107 for patch 12.1.7
+    - Addon scaffold and TOC File template now emit "## Interface: 120107"
+
 2026-Oct-13 r1.6.5
   Improved: Interface version bumped to 120105 for patch 12.1.5
     - Addon scaffold and TOC File template now emit "## Interface: 120105"

@@ -32,8 +32,9 @@ DF.SnippetTemplates.templates = {
             { token = "VERSION", label = "Version", default = "1.0.0" },
             { token = "DB_NAME", label = "SavedVariable Name", default = "MyAddonDB" },
         },
-        code = [[## Interface: 120107
-## Title: $TITLE
+        -- Interface line targets whichever client DevForge is running on
+        -- (retail 12xxxx, Forever 160xx).
+        code = "## Interface: " .. tostring(select(4, GetBuildInfo()) or 120107) .. "\n" .. [[## Title: $TITLE
 ## Notes: $NOTES
 ## Author: $AUTHOR
 ## Version: $VERSION

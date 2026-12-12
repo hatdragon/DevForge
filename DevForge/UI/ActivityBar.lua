@@ -10,22 +10,63 @@ local ActivityBar = DF.UI.ActivityBar
 -- fileID entries use desaturation + vertex color dimming
 local MODULE_ICONS = {
     -- Code: writing & running
-    { name = "Console",        atlas = "Crosshair_repairnpc_32",    group = "code" },
-    { name = "SnippetEditor",  atlas = "Crosshair_Repair_32",       group = "code" },
+    { name = "Console",        atlas = "Crosshair_repairnpc_32",    group = "code",
+      fallbacks = { { file = 134327, crop = true } } }, -- INV_Scroll_02
+    { name = "SnippetEditor",  atlas = "Crosshair_Repair_32",       group = "code",
+      fallbacks = { { file = 133741, crop = true } } }, -- INV_Misc_Book_09
     { name = "MacroEditor",    fileID = 136377,                      group = "code" },
     -- Inspect: looking at things
-    { name = "Inspector",      atlas = "Crosshair_Inspect_32",      group = "inspect" },
-    { name = "TableViewer",    atlasOn = "common-icon-visual", atlasOff = "common-icon-visual-disabled", group = "inspect" },
-    { name = "TextureBrowser", atlas = "Crosshair_Transmogrify_32", group = "inspect" },
-    { name = "SoundBrowser",  atlas = "common-icon-sound-pressed",  group = "inspect" },
+    { name = "Inspector",      atlas = "Crosshair_Inspect_32",      group = "inspect",
+      fallbacks = { { file = 134442, crop = true } } }, -- INV_Misc_Spyglass_03
+    { name = "TableViewer",    atlasOn = "common-icon-visual", atlasOff = "common-icon-visual-disabled", group = "inspect",
+      fallbacks = { { file = "Interface\\Icons\\INV_Misc_Note_01", crop = true } } },
+    { name = "TextureBrowser", atlas = "Crosshair_Transmogrify_32", group = "inspect",
+      fallbacks = { { file = 132319, crop = true } } }, -- Ability_Spy
+    { name = "SoundBrowser",  atlas = "common-icon-sound-pressed",  group = "inspect",
+      fallbacks = { { atlas = "voicechat-icon-speaker" }, { atlas = "chatframe-button-icon-speaker-on" },
+                    { file = "Interface\\Common\\VoiceChat-Speaker" } } },
     -- Reference: browsing data
-    { name = "APIBrowser",     atlas = "crosshair_speak_32",        group = "reference" },
-    { name = "CVarViewer",     atlas = "Adventure-Mission-Silver-Dragon", group = "reference" },
-    { name = "EventMonitor",   atlas = "Crosshair_mail_32",         group = "reference" },
+    { name = "APIBrowser",     atlas = "crosshair_speak_32",        group = "reference",
+      fallbacks = { { file = 133739, crop = true } } }, -- INV_Misc_Book_07
+    { name = "CVarViewer",     atlas = "Adventure-Mission-Silver-Dragon", group = "reference",
+      fallbacks = { { file = 136243, crop = true } } }, -- Trade_Engineering
+    { name = "EventMonitor",   atlas = "Crosshair_mail_32",         group = "reference",
+      fallbacks = { { file = 136048, crop = true } } }, -- Spell_Nature_Lightning
     -- Diagnostics
-    { name = "ErrorHandler",   atlas = "crosshair_crosshairs_32",   group = "diag" },
-    { name = "Performance",    atlas = "crosshair_track_32",        group = "diag" },
+    { name = "ErrorHandler",   atlas = "crosshair_crosshairs_32",   group = "diag",
+      fallbacks = { { file = 136168, crop = true } } }, -- Spell_Fire_SealOfFire
+    { name = "Performance",    atlas = "crosshair_track_32",        group = "diag",
+      fallbacks = { { file = 134377, crop = true } } }, -- INV_Misc_PocketWatch_02
 }
+
+-- SetAtlas() silently draws nothing for an unknown atlas (it does not error),
+-- and not every client ships every atlas: WoW Forever lacks the common-icon-*
+-- set. Resolve each icon up front: keep the preferred atlas when the client
+-- has it, otherwise take the first fallback that exists. A plain texture file
+-- is last in each list and is taken unconditionally.
+local function AtlasExists(name)
+    if not name then return false end
+    if not (C_Texture and C_Texture.GetAtlasInfo) then return true end
+    local ok, info = pcall(C_Texture.GetAtlasInfo, name)
+    return ok and info ~= nil
+end
+
+local function ResolveIcon(def)
+    if def.fileID then return def end
+    if def.atlas then
+        if AtlasExists(def.atlas) then return def end
+    elseif AtlasExists(def.atlasOn) and AtlasExists(def.atlasOff) then
+        return def
+    end
+    for _, fb in ipairs(def.fallbacks or {}) do
+        if fb.file then
+            return { name = def.name, group = def.group, fileID = fb.file, crop = fb.crop }
+        elseif AtlasExists(fb.atlas) then
+            return { name = def.name, group = def.group, atlas = fb.atlas }
+        end
+    end
+    return def
+end
 
 function ActivityBar:Create(parent)
     local L = DF.Layout
@@ -48,7 +89,8 @@ function ActivityBar:Create(parent)
     local yOffset = -4
     local lastGroup = nil
 
-    for _, def in ipairs(MODULE_ICONS) do
+    for _, rawDef in ipairs(MODULE_ICONS) do
+        local def = ResolveIcon(rawDef)
         -- Add divider line between groups
         if lastGroup and def.group ~= lastGroup then
             yOffset = yOffset - L.activityGroupGap
@@ -80,6 +122,7 @@ function ActivityBar:Create(parent)
         icon:SetPoint("CENTER", 1, 0) -- offset 1px right to account for accent bar
         if def.fileID then
             icon:SetTexture(def.fileID)
+            if def.crop then icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
             icon:SetDesaturated(true)
             icon:SetVertexColor(0.6, 0.6, 0.6)
         elseif def.atlas then

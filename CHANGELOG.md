@@ -1,3 +1,22 @@
+2026-Dec-12 r1.6.7
+  Added: WoW Forever support (interface 16001)
+    - TOC now lists Forever alongside retail: "## Interface: 120107, 16001, ..."
+    - Addon scaffold and TOC File template now emit the interface number of
+      the client DevForge is running on, instead of a hardcoded value
+  Fixed: blank Tables and Sounds icons in the activity bar on WoW Forever
+    - Forever does not ship the common-icon-* atlases, and SetAtlas draws
+      nothing for an unknown atlas rather than erroring, so the old fallback
+      never ran. Icons are now checked with C_Texture.GetAtlasInfo and fall
+      back to art the client does have. Retail icons are unchanged.
+  Added: Classic support (interface 50504, 20506, 11509)
+    - Tested on Classic 5.5.4; the Anniversary (2.5.6) and Era (1.15.9)
+      interface numbers are enabled but not yet tested in-game
+    - Every activity bar icon now has a plain-texture fallback for clients
+      without the retail crosshair atlases (carried over from the old
+      feat/add-classic-currentline-support branch)
+    - That branch's C_AddOns and HelpTip polyfills were not carried over:
+      current Classic clients ship both
+
 2026-Dec-12 r1.6.6
   Improved: Interface version bumped to 120107 for patch 12.1.7
     - Addon scaffold and TOC File template now emit "## Interface: 120107"

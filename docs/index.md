@@ -95,8 +95,9 @@ Each feature is documented individually with screenshots and usage notes.
 ## Client Support
 
 - **Retail:** Fully supported  
-- **Classic (current line):** Actively targeting parity  
-- **Classic Era:** Planned  
+- **WoW Forever:** Supported  
+- **Classic (current line):** Supported  
+- **Classic Anniversary / Classic Era:** Enabled, not yet tested in-game  
 
 Features automatically adapt based on client capabilities and available APIs.
 

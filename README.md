@@ -41,8 +41,9 @@ DevForge is designed to be **self-contained**, **dependency-light**, and adaptab
 | Client | Status |
 |------|------|
 | Retail (Mainline) | ✅ Full support |
-| Classic (current line) | 🧪 In progress (targeting parity) |
-| Classic Era | 🧭 Planned |
+| WoW Forever | ✅ Supported |
+| Classic (current line) | ✅ Supported |
+| Classic Anniversary / Classic Era | 🧪 Enabled, not yet tested in-game |
 
 DevForge uses client detection and feature gating to ensure safe behavior across versions.
 
